@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SInTA — Sistem Informasi Tugas Akhir</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ==================== HALAMAN LOGIN ==================== -->
+    <section id="login-view" class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="brand-logo login-logo">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <h1>Login SInTA</h1>
+                <p>Sistem Informasi Tugas Akhir &amp; Skripsi</p>
+            </div>
+
+            <form id="form-login" class="form-stack">
+                <div class="form-group">
+                    <label for="login-role">Masuk Sebagai</label>
+                    <select id="login-role">
+                        <option value="mahasiswa">Pengguna (Mahasiswa)</option>
+                        <option value="admin">Admin (Prodi / Pengelola)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" placeholder="Masukkan username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Masukkan password" required>
+                </div>
+
+                <p id="login-error" class="login-error hidden"></p>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i data-lucide="log-in" class="icon-sm"></i>
+                    <span>Masuk ke SInTA</span>
+                </button>
+            </form>
+
+            <div class="demo-creds">
+                <strong>Akun Simulasi UAS:</strong>
+                <div>Mahasiswa: <code>mhs</code> / <code>mhs123</code></div>
+                <div>Admin: <code>admin</code> / <code>admin123</code></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== APLIKASI UTAMA SINTA ==================== -->
+    <div id="app-view" class="hidden">
+        <!-- Top Navigation Bar -->
+        <header class="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <div class="brand-logo">
+                        <i data-lucide="graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">SInTA</h1>
+                        <p class="brand-subtitle">Sistem Informasi Tugas Akhir &amp; Skripsi</p>
+                    </div>
+                </div>
+
+                <div class="nav-actions">
+                    <span id="user-role-badge" class="badge badge-success">Mode: Pengguna</span>
+                    <button id="btn-seed-demo" class="btn btn-outline" title="Isi contoh data mahasiswa untuk simulasi">
+                        <i data-lucide="sparkles" class="icon-sm"></i>
+                        <span>Muat Data Contoh</span>
+                    </button>
+                    <button id="btn-reset-all" class="btn btn-danger-outline" title="Hapus semua data tersimpan">
+                        <i data-lucide="trash-2" class="icon-sm"></i>
+                        <span>Reset Data</span>
+                    </button>
+                    <button id="btn-logout" class="btn btn-outline" title="Keluar dari akun">
+                        <i data-lucide="log-out" class="icon-sm"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-container">
+            <!-- Ringkasan Status & KPI -->
+            <section class="summary-grid">
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue">
+                        <i data-lucide="book-open"></i>
+                    </div>
+                    <div>
+                        <span class="stat-label">Status Pengajuan Judul</span>
+                        <h2 id="stat-title-status" class="stat-value">Belum Diajukan</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-indigo">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div>
+                        <span class="stat-label">Dosen Pembimbing</span>
+                        <h2 id="stat-advisor-status" class="stat-value">Belum Ditetapkan</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-amber">
+                        <i data-lucide="clipboard-check"></i>
+                    </div>
+                    <div>
+                        <span class="stat-label">Progres Bimbingan (Min. 8x ACC)</span>
+                        <h2 id="stat-guidance-count" class="stat-value">0 / 8 Sesi</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-emerald">
+                        <i data-lucide="award"></i>
+                    </div>
+                    <div>
+                        <span class="stat-label">Status &amp; Nilai Sidang</span>
+                        <h2 id="stat-defense-grade" class="stat-value">Belum Sidang</h2>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab Navigasi Modul -->
+            <nav class="tabs-bar" aria-label="Navigasi Tahapan Skripsi">
+                <button class="tab-btn active" data-tab="tab-judul">
+                    <i data-lucide="file-text" class="icon-sm"></i>
+                    <span>1. Pengajuan Judul &amp; Pembimbing</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-bimbingan">
+                    <i data-lucide="message-square-plus" class="icon-sm"></i>
+                    <span>2. Log Bimbingan (Min. 8x)</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-sidang">
+                    <i data-lucide="shield-check" class="icon-sm"></i>
+                    <span>3. Sidang, Penguji &amp; Nilai</span>
+                </button>
+            </nav>
+
+            <!-- ==================== TAB 1: JUDUL & PEMBIMBING ==================== -->
+            <section id="tab-judul" class="tab-panel active">
+                <div class="two-col-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Data Mahasiswa &amp; Pengajuan Judul Skripsi</h2>
+                            <span id="badge-judul" class="badge badge-neutral">Draft</span>
+                        </div>
+
+                        <form id="form-thesis" class="form-stack">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="mhs-nim">NIM Mahasiswa</label>
+                                    <input type="text" id="mhs-nim" placeholder="Contoh: 221011400123" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="mhs-nama">Nama Lengkap Mahasiswa</label>
+                                    <input type="text" id="mhs-nama" placeholder="Masukkan nama lengkap" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="skripsi-judul">Judul Skripsi / Tugas Akhir</label>
+                                <textarea id="skripsi-judul" rows="3" placeholder="Tuliskan judul skripsi yang diajukan..." required></textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="skripsi-bidang">Bidang / Konsentrasi</label>
+                                    <select id="skripsi-bidang" required>
+                                        <option value="">-- Pilih Bidang --</option>
+                                        <option value="Rekayasa Perangkat Lunak">Rekayasa Perangkat Lunak</option>
+                                        <option value="Sistem Informasi">Sistem Informasi</option>
+                                        <option value="Jaringan & Keamanan Siber">Jaringan &amp; Keamanan Siber</option>
+                                        <option value="Kecerdasan Buatan & Data">Kecerdasan Buatan &amp; Data</option>
+                                        <option value="Internet of Things (IoT)">Internet of Things (IoT)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="judul-status">Status Verifikasi Prodi (Admin)</label>
+                                    <select id="judul-status">
+                                        <option value="Menunggu Persetujuan">Menunggu Persetujuan</option>
+                                        <option value="Disetujui (ACC)">Disetujui (ACC)</option>
+                                        <option value="Revisi Judul">Revisi Judul</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i data-lucide="save" class="icon-sm"></i>
+                                <span>Simpan Pengajuan Judul</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Penetapan Dosen Pembimbing</h2>
+                            <i data-lucide="user-check" class="text-muted"></i>
+                        </div>
+                        <p class="card-desc">
+                            Dosen Pembimbing 1 (Utama) dan Dosen Pembimbing 2 (Pendamping) ditetapkan oleh Admin Prodi.
+                        </p>
+
+                        <form id="form-advisors" class="form-stack">
+                            <div class="form-group">
+                                <label for="pembimbing-1">Dosen Pembimbing 1 (Utama)</label>
+                                <input type="text" id="pembimbing-1" placeholder="Contoh: Dr. Ahmad Fauzi, M.Kom." required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pembimbing-2">Dosen Pembimbing 2 (Pendamping)</label>
+                                <input type="text" id="pembimbing-2" placeholder="Contoh: Siti Rahmawati, S.Kom., M.T." required>
+                            </div>
+
+                            <button type="submit" id="btn-save-advisors" class="btn btn-primary">
+                                <i data-lucide="check-circle" class="icon-sm"></i>
+                                <span>Simpan Dosen Pembimbing</span>
+                            </button>
+                        </form>
+
+                        <div class="info-box">
+                            <i data-lucide="info" class="icon-sm"></i>
+                            <div>
+                                <strong>Syarat Kelayakan Sidang:</strong>
+                                <p>Judul Skripsi <em>Disetujui (ACC)</em>, Pembimbing 1 &amp; 2 aktif, serta minimal <strong>8 kali sesi bimbingan ACC</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: PROSES BIMBINGAN ==================== -->
+            <section id="tab-bimbingan" class="tab-panel">
+                <div class="card mb-20">
+                    <div class="progress-header">
+                        <div>
+                            <h2>Progres Bimbingan Tugas Akhir</h2>
+                            <p class="card-desc">Syarat minimal untuk mendaftar sidang akhir adalah <strong>8 kali bimbingan disetujui (ACC)</strong>.</p>
+                        </div>
+                        <span id="guidance-eligibility-badge" class="badge badge-warning">Belum Memenuhi Syarat (0/8)</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="guidance-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="two-col-grid asymmetric">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Catat Sesi Bimbingan Baru</h2>
+                        </div>
+
+                        <form id="form-guidance" class="form-stack">
+                            <div class="form-group">
+                                <label for="bim-tanggal">Tanggal Bimbingan</label>
+                                <input type="date" id="bim-tanggal" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="bim-dosen">Dosen Pembimbing</label>
+                                <select id="bim-dosen" required>
+                                    <option value="Pembimbing 1">Pembimbing 1</option>
+                                    <option value="Pembimbing 2">Pembimbing 2</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="bim-materi">Topik / Bab Pembahasan</label>
+                                <input type="text" id="bim-materi" placeholder="Contoh: BAB I Latar Belakang & Rumusan Masalah" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="bim-catatan">Catatan / Arahan Revisi Dosen</label>
+                                <textarea id="bim-catatan" rows="3" placeholder="Tuliskan hasil diskusi atau revisi..." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="bim-status">Status Sesi Bimbingan</label>
+                                <select id="bim-status">
+                                    <option value="Revisi">Revisi</option>
+                                    <option value="ACC">ACC (Disetujui)</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i data-lucide="plus-circle" class="icon-sm"></i>
+                                <span>Tambah Log Bimbingan</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Riwayat Kartu Bimbingan</h2>
+                            <span id="total-log-badge" class="badge badge-neutral">Total: 0 Sesi</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Tanggal</th>
+                                        <th>Pembimbing</th>
+                                        <th>Topik &amp; Catatan</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="guidance-table-body">
+                                    <tr class="empty-row">
+                                        <td colspan="6">Belum ada catatan bimbingan. Tambahkan sesi bimbingan di formulir samping.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: SIDANG, PENGUJI & NILAI ==================== -->
+            <section id="tab-sidang" class="tab-panel">
+                <div id="defense-lock-alert" class="alert-banner alert-warning">
+                    <i data-lucide="lock" class="icon-md"></i>
+                    <div>
+                        <strong>Akses Penjadwalan &amp; Penilaian Sidang Terkunci</strong>
+                        <p id="defense-lock-reason">Lengkapi pengajuan judul (ACC), penetapan Pembimbing 1 &amp; 2, serta minimal 8 kali bimbingan ACC terlebih dahulu.</p>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Pelaksanaan Sidang &amp; Dewan Penguji</h2>
+                            <span id="badge-sidang" class="badge badge-neutral">Belum Dijadwalkan</span>
+                        </div>
+
+                        <form id="form-defense" class="form-stack">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sidang-tanggal">Tanggal Sidang</label>
+                                    <input type="date" id="sidang-tanggal" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="sidang-ruang">Ruang / Platform Sidang</label>
+                                    <input type="text" id="sidang-ruang" placeholder="Contoh: Ruang Sidang TI-2" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="penguji-1">Dosen Penguji 1 (Ketua Penguji)</label>
+                                <input type="text" id="penguji-1" placeholder="Contoh: Dr. Hendra Wijaya, M.Cs." required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="penguji-2">Dosen Penguji 2 (Anggota Penguji)</label>
+                                <input type="text" id="penguji-2" placeholder="Contoh: Rina Marlina, S.T., M.Kom." required>
+                            </div>
+
+                            <button type="submit" id="btn-save-defense" class="btn btn-primary">
+                                <i data-lucide="calendar-check" class="icon-sm"></i>
+                                <span>Simpan Jadwal &amp; Penguji</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Rekapitulasi Nilai Sidang Akhir</h2>
+                            <i data-lucide="calculator" class="text-muted"></i>
+                        </div>
+                        <p class="card-desc">
+                            Nilai (0–100) dari Pembimbing 1, Pembimbing 2, Penguji 1, dan Penguji 2 dihitung otomatis menjadi nilai akhir.
+                        </p>
+
+                        <form id="form-grades" class="form-stack">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nilai-pemb1">Nilai Pembimbing 1</label>
+                                    <input type="number" id="nilai-pemb1" min="0" max="100" step="0.01" placeholder="0 - 100" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="nilai-pemb2">Nilai Pembimbing 2</label>
+                                    <input type="number" id="nilai-pemb2" min="0" max="100" step="0.01" placeholder="0 - 100" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nilai-penguji1">Nilai Penguji 1</label>
+                                    <input type="number" id="nilai-penguji1" min="0" max="100" step="0.01" placeholder="0 - 100" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="nilai-penguji2">Nilai Penguji 2</label>
+                                    <input type="number" id="nilai-penguji2" min="0" max="100" step="0.01" placeholder="0 - 100" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btn-save-grades" class="btn btn-primary">
+                                <i data-lucide="check-square" class="icon-sm"></i>
+                                <span>Hitung &amp; Simpan Nilai Sidang</span>
+                            </button>
+                        </form>
+
+                        <div id="grade-result-box" class="grade-summary hidden">
+                            <div class="grade-score-circle">
+                                <span id="final-letter-grade">-</span>
+                            </div>
+                            <div class="grade-details">
+                                <span class="grade-label">Rata-Rata Nilai Sidang Akhir</span>
+                                <h3 id="final-numeric-grade">0.00</h3>
+                                <span id="final-pass-status" class="badge badge-success">LULUS</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast hidden">Perubahan berhasil disimpan.</div>
+
+    <script src="script.js"></script>
+</body>
+</html>
